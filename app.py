@@ -1,3 +1,5 @@
+import os
+
 import discord
 from discord.ext import commands
 
@@ -17,4 +19,17 @@ async def on_ready():
 async def oi(ctx):
     await ctx.send(f'Olá, {ctx.author.mention}! Como posso ajudar?')
 
-bot.run('MTQ1MTAyNTQyNDU5ODQzMzkxNg.G-3nle.GcrTCPmF6rp8jeUqfbWrsLJ3Ne6GTS4l7Kql2s')
+# Lê o .env (se existir) sem precisar de biblioteca extra
+env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+if os.path.exists(env_path):
+    with open(env_path) as f:
+        for line in f:
+            if "=" in line and not line.lstrip().startswith("#"):
+                key, value = line.strip().split("=", 1)
+                os.environ.setdefault(key, value)
+
+token = os.environ.get("DISCORD_TOKEN")
+if not token:
+    raise SystemExit("Defina a variável DISCORD_TOKEN (veja o .env.example).")
+
+bot.run(token)
